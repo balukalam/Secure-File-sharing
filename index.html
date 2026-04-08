@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecureShare Pro</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 380px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            text-align: center;
+            color: white;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        /* 🔥 NEW CARD UI */
+        .card-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .action-card {
+            background: rgba(255,255,255,0.15);
+            padding: 25px;
+            border-radius: 15px;
+            width: 140px;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .action-card:hover {
+            transform: scale(1.1);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .big-icon {
+            font-size: 55px;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success {
+            color: #00ffcc;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="glass">
+
+    <!-- HOME -->
+    <div id="home">
+        <h1>🔐 SecureShare</h1>
+
+        <div class="card-container">
+
+            <div class="action-card" onclick="showSend()">
+                <div class="big-icon">📤</div>
+                <h3>Send</h3>
+            </div>
+
+            <div class="action-card" onclick="showReceive()">
+                <div class="big-icon">📥</div>
+                <h3>Receive</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SEND -->
+    <div id="sendPage" class="hidden">
+        <div class="big-icon">📤</div>
+        <h2>Send File</h2>
+
+        <input type="file" id="fileInput">
+        <input type="password" id="sendPassword" placeholder="Enter Password">
+
+        <button onclick="encryptFile()">Encrypt & Download</button>
+        <p id="sendMsg" class="success"></p>
+
+        <button onclick="goHome()">⬅ Back</button>
+    </div>
+
+    <!-- RECEIVE -->
+    <div id="receivePage" class="hidden">
+        <div class="big-icon">📥</div>
+        <h2>Receive File</h2>
+
+        <input type="file" id="encFile">
+        <input type="password" id="receivePassword" placeholder="Enter Password">
+
+        <button onclick="decryptFile()">Decrypt & Download</button>
+        <p id="receiveMsg" class="success"></p>
+
+        <button onclick="goHome()">⬅ Back</button>
+    </div>
+
+</div>
+
+<script>
+// Navigation
+function showSend() {
+    home.style.display = "none";
+    sendPage.classList.remove("hidden");
+}
+
+function showReceive() {
+    home.style.display = "none";
+    receivePage.classList.remove("hidden");
+}
+
+function goHome() {
+    home.style.display = "block";
+    sendPage.classList.add("hidden");
+    receivePage.classList.add("hidden");
+}
+
+// Key generation
+async function getKey(password) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.digest("SHA-256", enc.encode(password));
+    return crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+// Encrypt
+async function encryptFile() {
+    const file = fileInput.files[0];
+    const password = sendPassword.value;
+
+    if (!file || !password) {
+        alert("Select file & password");
+        return;
+    }
+
+    const data = await file.arrayBuffer();
+    const key = await getKey(password);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data);
+
+    const blob = new Blob([iv, new Uint8Array(encrypted)]);
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name + ".enc";
+    a.click();
+
+    sendMsg.innerText = "✅ File Encrypted Successfully!";
+}
+
+// Decrypt
+async function decryptFile() {
+    const file = encFile.files[0];
+    const password = receivePassword.value;
+
+    if (!file || !password) {
+        alert("Select file & password");
+        return;
+    }
+
+    const data = new Uint8Array(await file.arrayBuffer());
+    const iv = data.slice(0, 12);
+    const encrypted = data.slice(12);
+
+    const key = await getKey(password);
+
+    try {
+        const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, encrypted);
+
+        const blob = new Blob([decrypted]);
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file.name.replace(".enc", "");
+        a.click();
+
+        receiveMsg.innerText = "✅ File Decrypted Successfully!";
+
+    } catch {
+        alert("❌ Wrong password or corrupted file!");
+    }
+}
+</script>
+
+</body>
+</html>
