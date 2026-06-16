@@ -152,25 +152,9 @@ Folder: /root
 
 5. Save changes.
 
-Your site will be available at:
-
-```text
-https://username.github.io/repository-name
-```
-
+ 
 ---
 
-## 📸 Screenshots
-
-Add screenshots of:
-
-* Home Page
-* Send File Page
-* Receive File Page
-* Encryption Success
-* Decryption Success
-
----
 
 ## 🎯 Expected Outcome
 
