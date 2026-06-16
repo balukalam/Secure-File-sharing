@@ -1,241 +1,838 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>SecureShare Pro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureShare Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            height: 100vh;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .glass {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 40px;
-            width: 380px;
-            backdrop-filter: blur(15px);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            text-align: center;
-            color: white;
-        }
-
-        h1 {
-            margin-bottom: 20px;
-        }
-
-        /* 🔥 NEW CARD UI */
-        .card-container {
-            display: flex;
-            justify-content: center;
-            gap: 25px;
-            margin-top: 20px;
-        }
-
-        .action-card {
-            background: rgba(255,255,255,0.15);
-            padding: 25px;
-            border-radius: 15px;
-            width: 140px;
-            cursor: pointer;
-            transition: 0.3s;
-            backdrop-filter: blur(10px);
-        }
-
-        .action-card:hover {
-            transform: scale(1.1);
-            background: rgba(255,255,255,0.3);
-        }
-
-        .big-icon {
-            font-size: 55px;
-            margin-bottom: 10px;
-        }
-
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 8px 0;
-            border-radius: 8px;
-            border: none;
-            outline: none;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: none;
-            border-radius: 10px;
-            background: rgba(255,255,255,0.2);
-            color: white;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            background: rgba(255,255,255,0.4);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .success {
-            color: #00ffcc;
-            font-size: 14px;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="glass">
-
-    <!-- HOME -->
-    <div id="home">
-        <h1>🔐 SecureShare</h1>
-
-        <div class="card-container">
-
-            <div class="action-card" onclick="showSend()">
-                <div class="big-icon">📤</div>
-                <h3>Send</h3>
-            </div>
-
-            <div class="action-card" onclick="showReceive()">
-                <div class="big-icon">📥</div>
-                <h3>Receive</h3>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- SEND -->
-    <div id="sendPage" class="hidden">
-        <div class="big-icon">📤</div>
-        <h2>Send File</h2>
-
-        <input type="file" id="fileInput">
-        <input type="password" id="sendPassword" placeholder="Enter Password">
-
-        <button onclick="encryptFile()">Encrypt & Download</button>
-        <p id="sendMsg" class="success"></p>
-
-        <button onclick="goHome()">⬅ Back</button>
-    </div>
-
-    <!-- RECEIVE -->
-    <div id="receivePage" class="hidden">
-        <div class="big-icon">📥</div>
-        <h2>Receive File</h2>
-
-        <input type="file" id="encFile">
-        <input type="password" id="receivePassword" placeholder="Enter Password">
-
-        <button onclick="decryptFile()">Decrypt & Download</button>
-        <p id="receiveMsg" class="success"></p>
-
-        <button onclick="goHome()">⬅ Back</button>
-    </div>
-
-</div>
-
-<script>
-// Navigation
-function showSend() {
-    home.style.display = "none";
-    sendPage.classList.remove("hidden");
+:root {
+  --bg:       #080b10;
+  --panel:    #0d1117;
+  --surface:  #161c25;
+  --border:   #1e2d3d;
+  --green:    #00ff88;
+  --green-dim:#00cc6a;
+  --green-glow: rgba(0,255,136,0.18);
+  --cyan:     #00d4ff;
+  --red:      #ff4466;
+  --text:     #c9d1d9;
+  --dim:      #58677a;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'Inter', sans-serif;
 }
 
-function showReceive() {
-    home.style.display = "none";
-    receivePage.classList.remove("hidden");
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  overflow-x: hidden;
+}
+
+/* ── Background grid ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0,255,136,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Layout ── */
+.shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+/* ── Header ── */
+.site-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.lock-icon {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.lock-icon svg {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 10px var(--green));
+}
+
+.brand {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.brand span {
+  color: var(--green);
+  text-shadow: 0 0 16px var(--green);
+}
+
+.tagline {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ── Cipher ticker ── */
+.cipher-bar {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(0,255,136,0.25);
+  letter-spacing: 0.08em;
+  margin-top: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* ── Main card ── */
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0,255,136,0.04), 0 24px 64px rgba(0,0,0,0.6);
+}
+
+/* Terminal title bar */
+.card-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+
+.card-bar-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  margin-left: 8px;
+  letter-spacing: 0.05em;
+}
+
+.card-body {
+  padding: 32px 28px;
+}
+
+/* ── Screens ── */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.28s ease both; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Home screen ── */
+.home-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-title::before {
+  content: '>';
+  color: var(--green);
+  font-size: 15px;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.mode-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s, transform 0.18s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(0,255,136,0.08) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mode-btn:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 20px rgba(0,255,136,0.12), inset 0 0 20px rgba(0,255,136,0.04);
+  transform: translateY(-2px);
+}
+
+.mode-btn:hover::before { opacity: 1; }
+
+.mode-icon {
+  font-size: 38px;
+  margin-bottom: 12px;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(0,255,136,0.4));
+}
+
+.mode-label {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.05em;
+}
+
+.mode-sub {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 4px;
+  font-family: var(--mono);
+}
+
+/* ── Security badge ── */
+.security-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 10px 14px;
+  background: rgba(0,255,136,0.05);
+  border: 1px solid rgba(0,255,136,0.12);
+  border-radius: 8px;
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  flex-shrink: 0;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.badge-text {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: rgba(0,255,136,0.7);
+  letter-spacing: 0.06em;
+}
+
+/* ── Inner screens (send / receive) ── */
+.screen-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.screen-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.screen-title {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.screen-sub {
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+/* ── Form elements ── */
+.field {
+  margin-bottom: 16px;
+}
+
+.field-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+  display: block;
+}
+
+.field-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+
+.field-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(0,255,136,0.1);
+}
+
+.field-input::placeholder {
+  color: var(--dim);
+}
+
+/* File input custom */
+.file-drop {
+  width: 100%;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+
+.file-drop:hover {
+  border-color: var(--green);
+  background: rgba(0,255,136,0.03);
+}
+
+.file-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.file-drop-icon { font-size: 24px; margin-bottom: 6px; }
+.file-drop-text {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+}
+.file-drop-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green);
+  margin-top: 4px;
+  word-break: break-all;
+}
+
+/* Password field with eye toggle */
+.pass-wrap {
+  position: relative;
+}
+
+.pass-wrap .field-input {
+  padding-right: 42px;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--dim);
+  font-size: 15px;
+  padding: 0;
+  width: auto;
+  transition: color 0.2s;
+}
+
+.eye-btn:hover { color: var(--green); }
+
+/* ── Buttons ── */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,212,255,0.08));
+  border: 1px solid var(--green);
+  border-radius: 9px;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 16px rgba(0,255,136,0.08);
+  margin-top: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,255,136,0.2), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 28px rgba(0,255,136,0.25);
+  transform: translateY(-1px);
+}
+
+.btn-primary:hover::before { opacity: 1; }
+
+.btn-primary:active { transform: translateY(0); }
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 18px;
+  transition: color 0.2s;
+  width: auto;
+}
+
+.btn-back:hover { color: var(--text); }
+
+/* ── Status messages ── */
+.status-msg {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  animation: fadeUp 0.2s ease;
+}
+
+.status-msg.success {
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.25);
+  color: var(--green);
+}
+
+.status-msg.error {
+  background: rgba(255,68,102,0.08);
+  border: 1px solid rgba(255,68,102,0.25);
+  color: var(--red);
+}
+
+.status-msg.show { display: flex; }
+
+/* ── Progress bar ── */
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  margin-top: 12px;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-track.show { display: block; }
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 22px 0;
+}
+
+/* ── Footer ── */
+.site-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .card-body { padding: 24px 20px; }
+  .brand { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div class="logo-row">
+      <div class="lock-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="22" width="32" height="22" rx="4" fill="none" stroke="#00ff88" stroke-width="2.5"/>
+          <path d="M16 22V16a8 8 0 0 1 16 0v6" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="24" cy="33" r="3" fill="#00ff88" opacity="0.9"/>
+          <line x1="24" y1="36" x2="24" y2="40" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand">Secure<span>Share</span></div>
+    </div>
+    <div class="tagline">AES-256-GCM · End-to-end · Zero knowledge</div>
+    <div class="cipher-bar" id="cipherBar"></div>
+  </header>
+
+  <!-- ── Card ── -->
+  <div class="card">
+    <!-- Terminal bar -->
+    <div class="card-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="card-bar-title">secureshare_pro — crypto.v2</span>
+    </div>
+
+    <div class="card-body">
+
+      <!-- ══ HOME ══ -->
+      <div id="home" class="screen active">
+        <div class="home-title">Select operation</div>
+
+        <div class="mode-grid">
+          <button class="mode-btn" onclick="show('sendPage')">
+            <span class="mode-icon">📤</span>
+            <div class="mode-label">Encrypt</div>
+            <div class="mode-sub">& send file</div>
+          </button>
+          <button class="mode-btn" onclick="show('receivePage')">
+            <span class="mode-icon">📥</span>
+            <div class="mode-label">Decrypt</div>
+            <div class="mode-sub">& open file</div>
+          </button>
+        </div>
+
+        <div class="security-badge">
+          <div class="badge-dot"></div>
+          <div class="badge-text">AES-256-GCM encryption · runs entirely in your browser · no data leaves your device</div>
+        </div>
+      </div>
+
+      <!-- ══ SEND ══ -->
+      <div id="sendPage" class="screen">
+        <div class="screen-header">
+          <div class="screen-icon">📤</div>
+          <div>
+            <div class="screen-title">Encrypt File</div>
+            <div class="screen-sub">File is encrypted locally, never uploaded</div>
+          </div>
+        </div>
+
+        <!-- File picker -->
+        <div class="field">
+          <label class="field-label">Select file</label>
+          <div class="file-drop" id="sendDrop">
+            <input type="file" id="fileInput" onchange="updateFileName('sendDrop', this)">
+            <div class="file-drop-icon">📁</div>
+            <div class="file-drop-text">Click to choose a file</div>
+            <div class="file-drop-name" id="sendFileName"></div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label class="field-label">Encryption password</label>
+          <div class="pass-wrap">
+            <input type="password" id="sendPassword" class="field-input" placeholder="Enter a strong password">
+            <button class="eye-btn" onclick="togglePass('sendPassword', this)" type="button">👁</button>
+          </div>
+        </div>
+
+        <div class="progress-track" id="sendProgress"><div class="progress-fill" id="sendFill"></div></div>
+
+        <button class="btn-primary" onclick="encryptFile()">🔒 Encrypt &amp; Download</button>
+
+        <div class="status-msg" id="sendMsg"></div>
+
+        <div class="divider"></div>
+        <button class="btn-back" onclick="goHome()">← Back to menu</button>
+      </div>
+
+      <!-- ══ RECEIVE ══ -->
+      <div id="receivePage" class="screen">
+        <div class="screen-header">
+          <div class="screen-icon">📥</div>
+          <div>
+            <div class="screen-title">Decrypt File</div>
+            <div class="screen-sub">Requires the original encryption password</div>
+          </div>
+        </div>
+
+        <!-- Encrypted file -->
+        <div class="field">
+          <label class="field-label">Encrypted file (.enc)</label>
+          <div class="file-drop" id="receiveDrop">
+            <input type="file" id="encFile" onchange="updateFileName('receiveDrop', this)">
+            <div class="file-drop-icon">🔒</div>
+            <div class="file-drop-text">Click to choose .enc file</div>
+            <div class="file-drop-name" id="receiveFileName"></div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label class="field-label">Decryption password</label>
+          <div class="pass-wrap">
+            <input type="password" id="receivePassword" class="field-input" placeholder="Enter the original password">
+            <button class="eye-btn" onclick="togglePass('receivePassword', this)" type="button">👁</button>
+          </div>
+        </div>
+
+        <div class="progress-track" id="receiveProgress"><div class="progress-fill" id="receiveFill"></div></div>
+
+        <button class="btn-primary" onclick="decryptFile()">🔓 Decrypt &amp; Download</button>
+
+        <div class="status-msg" id="receiveMsg"></div>
+
+        <div class="divider"></div>
+        <button class="btn-back" onclick="goHome()">← Back to menu</button>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <footer class="site-footer">
+    All encryption runs locally in your browser &nbsp;·&nbsp; No servers &nbsp;·&nbsp; No uploads
+  </footer>
+
+</div><!-- /shell -->
+
+<script>
+// ── Cipher ticker animation ──────────────────────────────────────────────────
+const CHARS = '0123456789ABCDEF';
+const cipherBar = document.getElementById('cipherBar');
+function randomHex(len) {
+  return Array.from({ length: len }, () => CHARS[Math.floor(Math.random() * 16)]).join('');
+}
+function tickCipher() {
+  cipherBar.textContent = randomHex(64);
+}
+tickCipher();
+setInterval(tickCipher, 120);
+
+// ── Screen navigation ────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
 
 function goHome() {
-    home.style.display = "block";
-    sendPage.classList.add("hidden");
-    receivePage.classList.add("hidden");
+  show('home');
+  // Reset messages
+  ['sendMsg','receiveMsg'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'status-msg';
+    el.textContent = '';
+  });
+  ['sendProgress','receiveProgress'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
 }
 
-// Key generation
+// ── UI helpers ───────────────────────────────────────────────────────────────
+function updateFileName(dropId, input) {
+  const drop = document.getElementById(dropId);
+  const nameEl = drop.querySelector('.file-drop-name');
+  if (input.files[0]) {
+    nameEl.textContent = '✓ ' + input.files[0].name;
+    drop.style.borderColor = 'var(--green)';
+    drop.style.borderStyle = 'solid';
+  }
+}
+
+function togglePass(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+function setStatus(msgId, type, text) {
+  const el = document.getElementById(msgId);
+  el.className = 'status-msg show ' + type;
+  el.innerHTML = (type === 'success' ? '✓ ' : '✕ ') + text;
+}
+
+function animateProgress(fillId, trackId, cb) {
+  const track = document.getElementById(trackId);
+  const fill = document.getElementById(fillId);
+  track.classList.add('show');
+  fill.style.width = '0%';
+  setTimeout(() => { fill.style.width = '60%'; }, 50);
+  setTimeout(() => { fill.style.width = '90%'; cb(); }, 500);
+}
+
+function finishProgress(fillId) {
+  document.getElementById(fillId).style.width = '100%';
+}
+
+// ── Key derivation ───────────────────────────────────────────────────────────
 async function getKey(password) {
-    const enc = new TextEncoder();
-    const keyMaterial = await crypto.subtle.digest("SHA-256", enc.encode(password));
-    return crypto.subtle.importKey("raw", keyMaterial, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.digest('SHA-256', enc.encode(password));
+  return crypto.subtle.importKey('raw', keyMaterial, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-// Encrypt
+// ── Encrypt ──────────────────────────────────────────────────────────────────
 async function encryptFile() {
-    const file = fileInput.files[0];
-    const password = sendPassword.value;
+  const file = document.getElementById('fileInput').files[0];
+  const password = document.getElementById('sendPassword').value;
 
-    if (!file || !password) {
-        alert("Select file & password");
-        return;
+  if (!file)     { setStatus('sendMsg', 'error', 'No file selected.'); return; }
+  if (!password) { setStatus('sendMsg', 'error', 'Password is required.'); return; }
+
+  animateProgress('sendFill', 'sendProgress', async () => {
+    try {
+      const data = await file.arrayBuffer();
+      const key  = await getKey(password);
+      const iv   = crypto.getRandomValues(new Uint8Array(12));
+      const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+
+      const blob = new Blob([iv, new Uint8Array(encrypted)]);
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = file.name + '.enc';
+      a.click();
+
+      finishProgress('sendFill');
+      setStatus('sendMsg', 'success', 'File encrypted and downloaded successfully.');
+    } catch (e) {
+      setStatus('sendMsg', 'error', 'Encryption failed. Please try again.');
     }
-
-    const data = await file.arrayBuffer();
-    const key = await getKey(password);
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-
-    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data);
-
-    const blob = new Blob([iv, new Uint8Array(encrypted)]);
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name + ".enc";
-    a.click();
-
-    sendMsg.innerText = "✅ File Encrypted Successfully!";
+  });
 }
 
-// Decrypt
+// ── Decrypt ──────────────────────────────────────────────────────────────────
 async function decryptFile() {
-    const file = encFile.files[0];
-    const password = receivePassword.value;
+  const file     = document.getElementById('encFile').files[0];
+  const password = document.getElementById('receivePassword').value;
 
-    if (!file || !password) {
-        alert("Select file & password");
-        return;
-    }
+  if (!file)     { setStatus('receiveMsg', 'error', 'No file selected.'); return; }
+  if (!password) { setStatus('receiveMsg', 'error', 'Password is required.'); return; }
 
-    const data = new Uint8Array(await file.arrayBuffer());
-    const iv = data.slice(0, 12);
-    const encrypted = data.slice(12);
-
-    const key = await getKey(password);
-
+  animateProgress('receiveFill', 'receiveProgress', async () => {
     try {
-        const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, encrypted);
+      const data      = new Uint8Array(await file.arrayBuffer());
+      const iv        = data.slice(0, 12);
+      const encrypted = data.slice(12);
+      const key       = await getKey(password);
+      const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encrypted);
 
-        const blob = new Blob([decrypted]);
-        const url = URL.createObjectURL(blob);
+      const blob = new Blob([decrypted]);
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = file.name.replace('.enc', '');
+      a.click();
 
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = file.name.replace(".enc", "");
-        a.click();
-
-        receiveMsg.innerText = "✅ File Decrypted Successfully!";
-
+      finishProgress('receiveFill');
+      setStatus('receiveMsg', 'success', 'File decrypted and downloaded successfully.');
     } catch {
-        alert("❌ Wrong password or corrupted file!");
+      finishProgress('receiveFill');
+      setStatus('receiveMsg', 'error', 'Wrong password or corrupted file.');
     }
+  });
 }
 </script>
 
